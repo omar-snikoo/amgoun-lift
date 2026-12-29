@@ -268,6 +268,12 @@ iframe { background: #102d4906; display: block; border: none; border-radius: var
 .form-fields [aria-invalid] { border-color: var(--navy); box-shadow: 0 0 0 2px var(--gold); }
 #error:not(:empty) { display: block; font-weight: 650; margin-top: 8px; }
 .wide { grid-column: 1/-1; }
+.quote-check { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#online-quote .form-info { margin: 0 0 16px; }
+#quote-status:not(:empty) { margin-top: 14px; padding: 12px 15px; border-inline-start: 4px solid var(--gold); background: #102d4908; font-weight: 600; }
+#quote-status[data-state="received"] { border-color: #28734f; background: #28734f0d; }
+#online-quote:not([hidden]) + #wa-quote { margin-top: 16px; }
+#quote-send:disabled { opacity: .72; cursor: progress; }
 
 /* Pied de page */
 footer { background: var(--navy); color: white; padding-block: 56px 24px; font-size: 15px; }
