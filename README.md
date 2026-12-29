@@ -37,7 +37,8 @@ Sans JavaScript, les liens en haut de page permettent de changer de langue et le
 | --- | --- |
 | `index.html` | Textes français, navigation, services, galerie, formulaire, coordonnées, métadonnées et données structurées LocalBusiness |
 | `js/translations.js` | Versions anglaise et arabe, messages d’erreur et introduction du devis dans les trois langues |
-| `js/site.js` | Changement de langue, menu, galerie, validation et création du lien WhatsApp |
+| `js/site.js` | Changement de langue, menu, galerie, validation des devis, envoi et secours WhatsApp |
+| `Code.gs` | Traitement dans Google Apps Script, stockage privé et notification au propriétaire |
 | `css/site.css` | Polices, couleurs dans `:root`, espacement, tailles d’écran et affichage arabe |
 | `assets/` | Logo, favicon, icônes, photos et polices avec leurs licences |
 | `captures/` | Aperçus du site et de sa version mobile |
@@ -54,7 +55,19 @@ Sans JavaScript, les liens en haut de page permettent de changer de langue et le
 
 Un lien de service présélectionne le service correspondant. Les champs obligatoires sont le nom, le téléphone, la ville et le service. L’adresse e-mail et le message sont facultatifs.
 
-Le bouton du formulaire ouvre WhatsApp avec les informations saisies dans l’URL. Le visiteur contrôle ensuite le message et confirme l’envoi dans WhatsApp. Le site ne conserve pas les champs, ne simule aucun envoi d’e-mail et ne possède pas de base de données. La préférence de langue est enregistrée sous `amgoun-language`. La carte intégrée nécessite une connexion à Google Maps.
+Le site propose une demande en ligne quand l’attribut `data-endpoint` du formulaire `devis` contient l’URL publique du déploiement Google Apps Script. Sans cette URL, le site conserve le parcours WhatsApp avec confirmation dans l’application.
+
+Le navigateur envoie les données du devis par POST à Google. Le script ajoute une ligne dans le fichier privé et envoie le détail au compte qui a exécuté l’installation. La page affiche la référence après confirmation de l’enregistrement. Une réponse manquante laisse le formulaire rempli et propose WhatsApp. Une nouvelle tentative avec les mêmes données dans le même onglet réutilise la référence. Recharger la page efface cette référence.
+
+La colonne « Notification » indique si l’envoi a été accepté par le service de messagerie. Un déclencheur horaire reprend les envois en attente, notamment si le quota d’e-mails est atteint. Les appels publics peuvent créer des demandes, sans accès en lecture au tableau. Aucun contenu client ne doit être versé dans ce dépôt. Seule la préférence de langue est stockée par le site dans le navigateur. La carte intégrée utilise Google Maps.
+
+### Installer ou rétablir le service
+
+1. Dans [Google Apps Script](https://script.google.com/home), créer un projet autonome sous le compte qui recevra les demandes. Y copier [Code.gs](Code.gs).
+2. Exécuter `installer`, autoriser le script et ouvrir le lien du tableau fourni par le journal d’exécution. Conserver un accès restreint. Le script mémorise la feuille et le destinataire dans les propriétés privées du projet. Une deuxième exécution réutilise le même classeur.
+3. Déployer en application Web, avec exécution en tant que propriétaire et accès pour tous, y compris les visiteurs sans compte. Seul le point d'envoi est public. Ne pas partager le projet Apps Script ou le classeur.
+4. Placer l’URL HTTPS de déploiement finissant par `/exec` dans `data-endpoint` du formulaire dans `index.html`. Laisser la valeur vide pour revenir à WhatsApp. Ne pas utiliser le lien de test `/dev`.
+5. Après une mise à jour de `Code.gs`, déployer une nouvelle version depuis « Gérer les déploiements » pour garder la même URL. Le site publié est généré par GitHub Actions avec `node publication.mjs`.
 
 ## Ajouter une réalisation
 
@@ -103,6 +116,6 @@ Le dépôt contient les sources et les captures d’écran. La commande `node pu
 
 - Essayer les largeurs de 320, 375, 390, 430, 768, 1 024 et 1 440 px dans chaque langue. Contrôler le sens de lecture en arabe et l’affichage des numéros.
 - Tester les ancres, le menu, la navigation au clavier, les flèches et le balayage tactile des photos.
-- Vérifier les liens d’appel, d’e-mail, de localisation et de WhatsApp. Prévisualiser un devis de test sans l’envoyer.
+- Vérifier les liens d’appel, d’e-mail, de localisation et de WhatsApp. En mode WhatsApp, vérifier le message avant envoi. En mode formulaire en ligne, utiliser des données fictives pour contrôler la référence, la ligne et la notification.
 - Vérifier la carte et les aperçus de partage sur le domaine final.
 

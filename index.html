@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AMGOUN LIFT | Installation et dépannage d’ascenseurs au Maroc</title>
-  <meta name="description" content="Installation, maintenance et réparation d’ascenseurs à Mohammedia, Casablanca, Rabat, Bouznika et Marrakech. Dépannage 24h/24 et 7j/7. Devis par WhatsApp.">
+  <meta name="description" content="Installation, maintenance et réparation d’ascenseurs à Mohammedia, Casablanca, Rabat, Bouznika et Marrakech. Dépannage 24h/24 et 7j/7. Demandez un devis.">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AMGOUN LIFT">
   <meta property="og:locale" content="fr_MA">
   <meta property="og:title" content="AMGOUN LIFT | Installation et dépannage d’ascenseurs au Maroc">
-  <meta property="og:description" content="Installation, maintenance et réparation d’ascenseurs à Mohammedia, Casablanca, Rabat, Bouznika et Marrakech. Dépannage 24h/24 et 7j/7. Devis par WhatsApp.">
+  <meta property="og:description" content="Installation, maintenance et réparation d’ascenseurs à Mohammedia, Casablanca, Rabat, Bouznika et Marrakech. Dépannage 24h/24 et 7j/7. Demandez un devis.">
   <meta property="og:image" content="assets/images/cabine.webp">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preload" href="assets/fonts/dm-sans-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/site.css?v=devis1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -52,8 +52,8 @@
     }
   }
   </script>
-  <script src="js/translations.js" defer></script>
-  <script src="js/site.js" defer></script>
+  <script src="js/translations.js?v=devis1" defer></script>
+  <script src="js/site.js?v=devis1" defer></script>
 </head>
 <body>
   <a class="skip" href="#contenu" data-t="skip">Aller au contenu</a>
@@ -187,7 +187,7 @@
           src="https://www.google.com/maps?q=33.6835563,-7.3856494&amp;z=15&amp;hl=fr&amp;output=embed" width="500" height="260"></iframe>
         <a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=33.6835563,-7.3856494" target="_blank" rel="noopener noreferrer"><span data-t="map">Ouvrir dans Google Maps</span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"></use></svg></a>
       </div>
-      <form id="devis" novalidate>
+      <form id="devis" data-endpoint="" novalidate>
         <h2 data-t="quote">Demander un devis</h2>
         <p class="form-info" data-t="formInfo">Les champs marqués d’un astérisque sont obligatoires.</p>
         <div class="form-fields">
@@ -216,10 +216,18 @@
             <textarea name="message" rows="4" dir="auto" maxlength="900"></textarea>
           </label>
         </div>
+        <label class="quote-check" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
         <span role="alert" id="error"></span>
-        <button class="button button-gold" type="submit" disabled><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#whatsapp"></use></svg><span data-t="send">Continuer sur WhatsApp</span></button>
+        <div id="online-quote" hidden>
+          <p class="form-info" data-t="privacy">AMGOUN LIFT utilise vos coordonnées pour répondre à votre demande. Elles sont enregistrées dans un tableau Google Sheets privé et transmises à notre équipe par e-mail.</p>
+          <button class="button button-gold" id="quote-send" type="submit" disabled><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#mail"></use></svg><span data-t="sendOnline">Envoyer ma demande</span></button>
+          <p id="quote-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        </div>
+        <div id="wa-quote">
+        <button class="button button-gold" id="wa-send" type="submit" disabled><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#whatsapp"></use></svg><span data-t="send">Continuer sur WhatsApp</span></button>
         <noscript><a class="button button-gold" data-t="directQuote" href="https://wa.me/212690822644">Demander un devis directement dans WhatsApp</a></noscript>
         <p class="form-info" data-t="confirm">Vous pourrez vérifier et envoyer votre demande dans WhatsApp.</p>
+        </div>
       </form>
     </section>
   </main>
