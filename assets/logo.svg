@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="38 1131 1106 262" fill="#102D49">
+  <title>AMGOUN LIFT — Service ascenseur</title>
+  <g id="brand">
+    <path d="M40 1178 134 1133V1260l-15 8v-112l-65 31v133l26 16v-105H69l19-25 19 25H96v131l-56-33Z"/>
+    <path fill="#F5BE24" d="M119 1268l15-8v105l56-34v-125l-26-16v97h10l-17 22-17-22h10v-124l55 35v141l-86 52Z"/>
+    <path d="M249 1270l43-88h26l44 88h-26l-31-63-31 63zm117 0v-88h21l29 40 29-40h21v88h-25v-48l-25 36-26-36v48zm196-53v44q-15 11-38 11c-29 0-50-19-50-46s21-46 50-46q21 0 35 12l-14 17q-9-8-21-8c-14 0-25 10-25 25s11 25 26 25q8 0 14-3v-10h-17v-21zm56-37c29 0 50 20 50 46s-21 46-50 46-50-20-50-46 21-46 50-46zm0 21c-14 0-25 11-25 25s11 25 25 25 25-11 25-25-11-25-25-25zm58-19h25v52q0 17 15 17t15-17v-52h24v53q0 37-39 37t-40-37zm90 88v-88h21l40 51v-51h25v88h-25l-37-48v48Z" fill-rule="evenodd"/>
+    <path fill="#F5BE24" d="M284 1270l21-40 21 40zm595-88h26v68h40v20h-66zm77 0h25v88h-25zm37 0h64v19h-39v16h35v20h-35v33h-25zm73 0h76v19h-26v69h-25v-69h-25zM249 1320h161v4H249zm698 0h161v4H947z"/>
+    <text x="427" y="1334" font-family="Arial, sans-serif" font-weight="700" font-size="33" letter-spacing="9" textLength="510" lengthAdjust="spacingAndGlyphs">SERVICE ASCENSEUR</text>
+  </g>
+</svg>
