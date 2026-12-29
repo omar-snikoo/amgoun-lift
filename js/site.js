@@ -57,6 +57,7 @@ function setLanguage(code) {
     map.src = url.href
   }
   if (error.dataset.key) error.textContent = text[error.dataset.key]
+  if (statusBox.dataset.state) quoteStatus(statusBox.dataset.state, statusBox.dataset.ref)
   updateControls()
   updateActiveLink()
 }
@@ -191,7 +192,30 @@ dialog.addEventListener('touchend', event => {
   touchStart = null
 }, { passive: true })
 
-// Les coordonnées ne sont ni stockées ni envoyées par le serveur du site.
+// Seul le lien public du déploiement Google est utilisé ici. Aucun identifiant de feuille.
+const endpoint = form.dataset.endpoint || ''
+const online = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(endpoint)
+const waPanel = one('#wa-quote')
+const waButton = one('#wa-send')
+const sendButton = one('#quote-send')
+const statusBox = one('#quote-status')
+const quoteFields = all('.form-fields input, .form-fields select, .form-fields textarea', form)
+let busy = false
+let pending = null
+
+function quoteStatus(state = '', id = '') {
+  statusBox.dataset.state = state
+  statusBox.dataset.ref = id
+  statusBox.textContent = state ? translations[languageCode][state] : ''
+  if (id) {
+    const ref = document.createElement('bdi')
+    ref.dir = 'ltr'
+    ref.textContent = id.slice(0, 8).toUpperCase()
+    statusBox.append(ref)
+  }
+  waPanel.hidden = online && state !== 'uncertain' && state !== 'rejected'
+}
+
 function clearError() {
   const field = one('[aria-invalid]', form)
   if (field) {
@@ -200,10 +224,12 @@ function clearError() {
   }
   delete error.dataset.key
   error.textContent = ''
+  if (!busy && statusBox.dataset.state === 'received') quoteStatus()
 }
 form.addEventListener('input', clearError)
 for (const link of all('[data-service]')) {
   link.addEventListener('click', () => {
+    if (busy) return
     form.elements.service.value = link.dataset.service
     clearError()
   })
@@ -216,40 +242,94 @@ function validationError(field) {
   const value = field.value.trim()
   if (field.required && !value) return 'required'
   if (field.type === 'tel') {
-    const number = normalizeDigits(value).replace(/[\s().-]/g, '')
+    const number = normalizeDigits(value).replace(/[ ().-]/g, '')
     if (!/^\+?[0-9]{9,15}$/.test(number)) return 'invalidPhone'
   }
   if (field.type === 'email' && !field.validity.valid) return 'invalidEmail'
 }
-form.addEventListener('submit', event => {
-  event.preventDefault()
-  clearError()
+
+function openWhatsApp(data) {
   const text = translations[languageCode]
   const lines = [text.greeting, '']
-  for (const field of all('input, select, textarea', form)) {
+  for (const [key, raw] of data) {
+    if (!raw) continue
+    let value = key === 'service' ? text[raw] : raw
+    if (key === 'phone' && root.dir === 'rtl') value = '\u2066' + value + '\u2069'
+    lines.push(text[key] + ' : ' + value)
+  }
+  const url = new URL(one('.floating').href)
+  url.searchParams.set('text', lines.join('\n'))
+  window.open(url.href, '_blank', 'noopener,noreferrer')
+}
+
+function requestId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  return [...bytes].map(n => n.toString(16).padStart(2, '0')).join('')
+}
+
+async function sendQuote(data) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 30000)
+  busy = true
+  for (const field of [...quoteFields, sendButton, waButton]) field.disabled = true
+  form.setAttribute('aria-busy', 'true')
+  quoteStatus('sending')
+  try {
+    // Conserver la référence en mémoire si la connexion coupe après l'enregistrement.
+    const fingerprint = data.toString()
+    if (pending?.fingerprint !== fingerprint) pending = { fingerprint, id: requestId() }
+    data.set('id', pending.id)
+    data.set('lang', languageCode)
+    data.set('website', form.elements.website.value)
+    const res = await fetch(endpoint, {
+      method: 'POST', body: data, credentials: 'omit', redirect: 'follow',
+      referrerPolicy: 'no-referrer', signal: controller.signal
+    })
+    if (!res.ok) throw Error('HTTP')
+    const result = await res.json()
+    if (result.ok !== true || result.id !== pending.id) {
+      quoteStatus(result.error === 'invalid' ? 'rejected' : 'uncertain')
+      return
+    }
+    form.reset()
+    quoteStatus('received', pending.id)
+    pending = null
+  } catch {
+    quoteStatus('uncertain')
+  } finally {
+    clearTimeout(timer)
+    for (const field of [...quoteFields, sendButton, waButton]) field.disabled = false
+    form.removeAttribute('aria-busy')
+    busy = false
+  }
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault()
+  if (busy) return
+  clearError()
+  const data = new URLSearchParams()
+  for (const field of quoteFields) {
     const reason = validationError(field)
     if (reason) {
       field.after(error)
       error.dataset.key = reason
-      error.textContent = text[reason]
+      error.textContent = translations[languageCode][reason]
       field.setAttribute('aria-invalid', 'true')
       field.setAttribute('aria-describedby', 'error')
       field.focus()
       return
     }
-    let value = field.value.trim()
-    if (field.name === 'service') value = text[value]
-    if (field.name === 'phone') {
-      value = normalizeDigits(value)
-      if (root.dir === 'rtl') value = '\u2066' + value + '\u2069'
-    }
-    if (value) lines.push(text[field.name] + ' : ' + value)
+    const value = field.value.trim()
+    data.set(field.name, field.name === 'phone' ? normalizeDigits(value) : value)
   }
-  const url = new URL(one('.floating').href)
-  url.searchParams.set('text', lines.join('\n'))
-  window.open(url.href, '_blank', 'noopener,noreferrer')
+  if (!online || (event.submitter === waButton && !waPanel.hidden)) openWhatsApp(data)
+  else sendQuote(data)
 })
-one('[type="submit"]', form).disabled = false
+one('#online-quote').hidden = !online
+waPanel.hidden = online
+waButton.disabled = false
+sendButton.disabled = !online
 one('#year').textContent = new Date().getFullYear()
 setLanguage(languageFromURL())
 if (staticPages && (languageCode !== 'fr' || location.search.includes('lang='))) {
